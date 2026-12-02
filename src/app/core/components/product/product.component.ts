@@ -868,8 +868,8 @@ export class ProductComponent implements OnInit, OnDestroy {
       : this.getDiscountPercent();
 
     return promo.tagAbb
-      ? `${promo.tagAbb.toUpperCase()} −${percent}%`
-      : `−${percent}%`;
+      ? `${promo.tagAbb.toUpperCase()} ${percent}%`
+      : `${percent}%`;
   }
 
   // Есть ли лимит по акции?

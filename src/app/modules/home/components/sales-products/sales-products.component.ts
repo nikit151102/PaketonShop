@@ -13,8 +13,8 @@ import { ProductComponent } from '../../../../core/components/product/product.co
 import { PromoOrderGroupService } from '../../../../core/api/promo-order-group.service';
 import { ProductsService } from '../../../../core/services/products.service';
 import { PromoOrderGroupWithState } from '../../../../core/interfaces/promo.interface';
-import { fromEvent, Subscription } from 'rxjs';
-import { debounceTime, throttleTime } from 'rxjs/operators';
+import { fromEvent, Subscription, asyncScheduler } from 'rxjs';
+import { throttleTime } from 'rxjs/operators';
 
 type PromoGroupStatus = 'active' | 'upcoming' | 'completed';
 
@@ -36,7 +36,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   private readonly CARD_WIDTH = 280;
   private readonly AUTO_SCROLL_DELAY = 4000;
   private readonly AUTO_SCROLL_AMOUNT = 280;
-  private readonly SCROLL_THRESHOLD = 100;
+  private readonly SCROLL_THRESHOLD = 150; 
 
   private promoOrderGroupService = inject(PromoOrderGroupService);
   private productsService = inject(ProductsService);
@@ -81,15 +81,18 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
         },
         error: (err) => {
           this.isLoading = false;
+          console.error('Failed to load promo groups', err);
         },
       });
   }
 
   loadProductsForGroup(groupId: string, page: number): void {
     const group: any = this.promoGroups.find(g => g.id === groupId);
+
     if (!group || !group.hasMoreProducts || group.isLoadingMore) return;
 
     group.isLoadingMore = true;
+    const pageToLoad = page;
 
     const filters = [
       { field: 'Text', values: [], type: 0 },
@@ -97,20 +100,29 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
     ];
 
     this.productsService
-      .getAllSearch(filters, null, page, group.productsPageSize)
+      .getAllSearch(filters, null, pageToLoad, group.productsPageSize)
       .subscribe({
         next: (res) => {
           const newProducts = res.data || [];
 
-          if (page === 0) {
+          if (pageToLoad === 0) {
             group.products = newProducts;
           } else {
-            group.products = [...group.products, ...newProducts];
+            const existingIds = new Set(group.products.map((p: any) => p.id));
+            const uniqueNewProducts = newProducts.filter((p: any) => !existingIds.has(p.id));
+
+            group.products = [...group.products, ...uniqueNewProducts];
           }
 
           group.totalProducts = res.totalCount || 0;
-          group.hasMoreProducts = newProducts.length === group.productsPageSize;
-          group.productsPage = page + 1;
+
+          if (newProducts.length === 0 || newProducts.length < group.productsPageSize) {
+            group.hasMoreProducts = false;
+          } else {
+            group.hasMoreProducts = true;
+          }
+
+          group.productsPage = pageToLoad + 1;
           group.isLoadingMore = false;
 
           setTimeout(() => {
@@ -119,8 +131,8 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
           }, 100);
         },
         error: (err) => {
+          console.error(`Failed to load products for group ${groupId}`, err);
           group.isLoadingMore = false;
-          group.hasMoreProducts = false;
         },
       });
   }
@@ -133,8 +145,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
       const container = containerRef.nativeElement as HTMLElement;
 
       const scroll$ = fromEvent(container, 'scroll').pipe(
-        debounceTime(150),
-        throttleTime(200)
+        throttleTime(200, asyncScheduler, { leading: true, trailing: true })
       );
 
       const subscription = scroll$.subscribe(() => {
@@ -151,7 +162,10 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
     if (!group) return;
 
     group.lastUserScroll = Date.now();
-    group.autoScrollEnabled = false;
+
+    if (group.autoScrollEnabled) {
+      group.autoScrollEnabled = false;
+    }
 
     const scrollLeft = container.scrollLeft;
     const scrollWidth = container.scrollWidth;
@@ -161,12 +175,6 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
     if (remaining <= this.SCROLL_THRESHOLD && group.hasMoreProducts && !group.isLoadingMore) {
       this.loadProductsForGroup(groupId, group.productsPage);
     }
-
-    setTimeout(() => {
-      if (Date.now() - group.lastUserScroll >= 5000) {
-        group.autoScrollEnabled = true;
-      }
-    }, 5000);
   }
 
   private startAutoScroll(groupId: string): void {
@@ -207,16 +215,12 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private updateGroupScroll(groupId: string): void {
-    const index = this.promoGroups.findIndex(g => g.id === groupId);
-    const containerRef = this.groupContainers?.toArray()[index];
-    if (!containerRef) return;
   }
 
-  // 🔹 ИСПРАВЛЕННЫЕ МЕТОДЫ СКРОЛЛА
   scrollGroupLeft(groupId: string, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    
+
     const container = document.querySelector(`.products-container[data-group-id="${groupId}"]`) as HTMLElement;
     if (container) {
       container.scrollLeft = Math.max(0, container.scrollLeft - this.CARD_WIDTH);
@@ -227,7 +231,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   scrollGroupRight(groupId: string, event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    
+
     const container = document.querySelector(`.products-container[data-group-id="${groupId}"]`) as HTMLElement;
     if (container) {
       container.scrollLeft = container.scrollLeft + this.CARD_WIDTH;
@@ -252,11 +256,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   formatGroupDate(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   isGroupActive(group: PromoOrderGroupWithState): boolean {
@@ -282,7 +282,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   trackByProduct(index: number, product: any): string {
-    return product?.id || index.toString();
+    return product?.id?.toString() || `fallback-${index}`;
   }
 
   getGroupStatus(group: PromoOrderGroupWithState): PromoGroupStatus {
@@ -306,8 +306,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   getGroupStatusClass(group: PromoOrderGroupWithState): string {
-    const status = this.getGroupStatus(group);
-    return `status-${status}`;
+    return `status-${this.getGroupStatus(group)}`;
   }
 
   canBuyFromGroup(group: PromoOrderGroupWithState): boolean {
@@ -318,10 +317,7 @@ export class SalesProductsComponent implements OnInit, AfterViewInit, OnDestroy 
   formatGroupDateShort(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'short'
-    });
+    return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
   }
 
   getDaysUntilStart(group: PromoOrderGroupWithState): number | null {

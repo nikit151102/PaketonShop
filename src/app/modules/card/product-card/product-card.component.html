@@ -41,7 +41,7 @@
     <div class="product-info">
       <!-- Заголовок и артикул -->
       <div class="product-header">
-        <h1 class="product-title">{{ productData.h1Title || productData.fullName }}</h1>
+        <h1 class="product-title">{{ productData.fullName|| productData.h1Title }}</h1>
 
         <div class="product-meta">
           <div class="sku-wrapper" (click)="copyArticle()" role="button" tabindex="0"

@@ -22,7 +22,9 @@
 
 h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: -webkit-center;
 }
 
 .category-section {
@@ -86,7 +88,7 @@ h3 {
   box-shadow: var(--shadow-md);
   height: 100%;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   // Убираем opacity, transform и animation
   opacity: 1;
   transform: none;
@@ -109,7 +111,7 @@ h3 {
 // Изображение
 .card-image {
   position: relative;
-  height: 125px;
+  height: 90px;
   overflow: hidden;
   margin: 0 auto;
 }
@@ -123,6 +125,7 @@ h3 {
 }
 
 .image-gradient {
+  display: none;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -164,7 +167,7 @@ h3 {
 
 // Контент карточки
 .card-content {
-  padding: 10px 5px 0px 5px;
+  padding: 0px 5px 5px 5px;
   flex-grow: 1;
   display: flex;
   flex-direction: column;

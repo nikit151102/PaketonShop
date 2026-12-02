@@ -143,6 +143,11 @@
               <span class="price-unit">{{packType}}</span>
             </div>
 
+            <div class="product-meta" *ngIf="product.product.packCount">
+              <span class="meta-tag" *ngIf="product.product.packCount > 1">
+                {{ ( getDisplayPrice / product.product.packCount ) | number:'1.2-2'}} ₽ за шт
+              </span>
+            </div>
           </div>
         </div>
 
