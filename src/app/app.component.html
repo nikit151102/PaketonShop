@@ -1,5 +1,10 @@
 <div class="page-wrapper">
   <app-header></app-header>
+  <div class="back" *ngIf="!isHomePage">
+    <button id="btn_back" (click)="goBack()">
+      <span>Назад</span>
+    </button>
+  </div>
   <router-outlet />
   <app-footer></app-footer>
 </div>

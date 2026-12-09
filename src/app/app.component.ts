@@ -1,7 +1,7 @@
 import { Component, HostListener, OnDestroy, OnInit, Inject, PLATFORM_ID, computed, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, Subscription, take } from 'rxjs';
-import { isPlatformBrowser, CommonModule } from '@angular/common';
+import { isPlatformBrowser, CommonModule, Location } from '@angular/common';
 
 import { HeaderComponent } from './core/components/header/header.component';
 import { FooterComponent } from './core/components/footer/footer.component';
@@ -50,7 +50,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private previousUrl = '';
   private userService = inject(UserService);
   private isAuthInitialized = false;
-
+  public isHomePage = false;
+  
   constructor(
     private basketsService: BasketsService,
     private router: Router,
@@ -59,10 +60,33 @@ export class AppComponent implements OnInit, OnDestroy {
     public locationService: LocationService,
     private userApiService: UserApiService,
     private authService: AuthService,
-    private fingerprintService: FingerprintService
+    private fingerprintService: FingerprintService,
+    private location: Location,
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
+
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.checkRoute();
+      });
   }
+
+
+  checkRoute(): void {
+    this.isHomePage = this.router.url === '/';
+  }
+
+
+  goBack(): void {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/']);
+    }
+  }
+
+
 
   async ngOnInit() {
     if (!this.isBrowser) return;

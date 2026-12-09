@@ -1,6 +1,27 @@
 <div class="product-card" *ngIf="product" [ngClass]="view" (click)="onProductClick($event)">
   <div class="top-bar">
 
+
+    <div class="actions">
+      <span (click)="toggleFavorite($event, product.isFavorite)" [class.active]="product.isFavorite"
+        class="favorite-icon">❤</span>
+      <span (click)="toggleCompare($event)" [class.active]="product.compare" class="compare-icon">⇄</span>
+    </div>
+  </div>
+
+
+  <div class="image-wrapper">
+    <img *ngIf="product.imageLinks" [src]="
+        product.imageLinks[0] || 'no-image.png'
+          | cleanStringLink
+      " alt="{{ product.fullName }}" />
+    <img *ngIf="product.productImageLinks" [src]="
+        product.productImageLinks[0] || 'no-image.png'
+          | cleanStringLink
+      " alt="{{ product.fullName }}" />
+
+    <!-- <button class="quick-view" *ngIf="hovered" (click)="openQuickView()">👁 Быстрый просмотр</button> -->
+
     <!-- 🔹 БЕЙДЖ АКЦИИ: слева сверху -->
     <div class="promo-badge-wrapper" *ngIf="getActivePromo()">
       <div class="promo-badge" [style.background]="getPromoBadgeColor()">
@@ -15,25 +36,6 @@
         </div>
       </div>
     </div>
-
-    <div class="actions">
-      <span (click)="toggleFavorite($event, product.isFavorite)" [class.active]="product.isFavorite"
-        class="favorite-icon">❤</span>
-      <span (click)="toggleCompare($event)" [class.active]="product.compare" class="compare-icon">⇄</span>
-    </div>
-  </div>
-
-  <div class="image-wrapper">
-    <img *ngIf="product.imageLinks" [src]="
-        product.imageLinks[0] || 'no-image.png'
-          | cleanStringLink
-      " alt="{{ product.fullName }}" />
-    <img *ngIf="product.productImageLinks" [src]="
-        product.productImageLinks[0] || 'no-image.png'
-          | cleanStringLink
-      " alt="{{ product.fullName }}" />
-
-    <!-- <button class="quick-view" *ngIf="hovered" (click)="openQuickView()">👁 Быстрый просмотр</button> -->
   </div>
 
   <div class="content">
@@ -65,7 +67,7 @@
     </div> -->
 
     </div>
-    
+
 
     <!-- Компактная информация о товаре -->
     <div class="product-meta" *ngIf="product.packCount || product.boxCount">

@@ -177,7 +177,7 @@ export class WholesaleOrderService {
     return this.http.post<PaginatedResponse<WholesaleOrder>>(`${this.baseUrl}/Filter`, query);
   }
 
-  /**
+  /** 
    * Поиск заявок по партнеру
    * @param partnerInstanceId - ID партнера
    * @param page - номер страницы
