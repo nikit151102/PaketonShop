@@ -20,6 +20,8 @@ import { AuthService } from './core/services/auth.service';
 import { CookieConsentComponent } from './core/components/cookie-consent/cookie-consent.component';
 import { guestRegisterRequest } from './core/interfaces/auth.interface';
 import { FingerprintService } from './core/services/fingerprint.service';
+import { NewYearGarlandComponent } from './core/components/new-year-garland/new-year-garland.component';
+import { SnowComponent } from './core/components/snow/snow.component';
 
 declare let ym: any;
 
@@ -34,7 +36,9 @@ declare let ym: any;
     AuthComponent,
     LocationComponent,
     FloatingContactButtonsComponent,
-    CookieConsentComponent
+    CookieConsentComponent,
+    NewYearGarlandComponent,
+    SnowComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',

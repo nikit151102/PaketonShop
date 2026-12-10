@@ -1,0 +1,14 @@
+:host {
+  display: contents;
+}
+
+.snow-canvas {
+  pointer-events: none !important;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-canvas {
+    display: none !important;
+  }
+}
