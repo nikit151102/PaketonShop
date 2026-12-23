@@ -1,11 +1,12 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../environment';
 
 export interface SubCategory {
   id: string;
   name: string;
+  sortIndex: number
 }
 
 export interface Category {
@@ -18,6 +19,7 @@ export interface Category {
   productCount: number | null;
   createDateTime: string;
   changeDateTime: string;
+  sortIndex: number
 }
 
 export interface CategoryResponse {
@@ -38,7 +40,7 @@ export interface CategoryByIdResponse {
 export class CategoryService {
   private baseUrl = `${environment.production}/api/Entities/ProductCategory`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('auth_token');
@@ -55,13 +57,52 @@ export class CategoryService {
       `${this.baseUrl}/Filter/FirstLevel`,
       {},
       { headers: this.getHeaders() },
+    ).pipe(
+      map((response) => {
+        const sorted = [...response.data].sort((a, b) => {
+          const aHas = a.sortIndex !== null && a.sortIndex !== undefined;
+          const bHas = b.sortIndex !== null && b.sortIndex !== undefined;
+
+          // Категории без sortIndex — в конец
+          if (!aHas && !bHas) return 0;
+          if (!aHas) return 1;
+          if (!bHas) return -1;
+
+          return a.sortIndex - b.sortIndex;
+        });
+
+        return { ...response, data: sorted };
+      }),
     );
   }
 
   // категория по id
   getCategoryById(id: string): Observable<CategoryByIdResponse> {
-    return this.http.get<CategoryByIdResponse>(`${environment.production}/api/Entities/ProductCategory/${id}`, {
-      headers: this.getHeaders(),
-    });
+    return this.http
+      .get<CategoryByIdResponse>(
+        `${environment.production}/api/Entities/ProductCategory/${id}`,
+        { headers: this.getHeaders() },
+      )
+      .pipe(
+        map((response) => {
+          const subCategories = [...(response.data.subCategories ?? [])].sort((a, b) => {
+            const aHas = a.sortIndex !== null && a.sortIndex !== undefined;
+            const bHas = b.sortIndex !== null && b.sortIndex !== undefined;
+
+            // Категории без sortIndex — в конец
+            if (!aHas && !bHas) return 0;
+            if (!aHas) return 1;
+            if (!bHas) return -1;
+
+            return a.sortIndex - b.sortIndex;
+          });
+
+          return {
+            ...response,
+            data: { ...response.data, subCategories },
+          };
+        }),
+      );
   }
+
 }
