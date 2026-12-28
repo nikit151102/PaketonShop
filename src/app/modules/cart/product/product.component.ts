@@ -11,6 +11,7 @@ import {
   OnInit
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 export interface Product {
   id: string;
@@ -85,7 +86,8 @@ export class ProductComponent implements OnChanges, OnInit {
 
   productImage: string = 'assets/images/product-placeholder.svg';
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private router: Router) { }
 
   ngOnInit(): void {
     this.updateProductImage();
@@ -364,7 +366,7 @@ export class ProductComponent implements OnChanges, OnInit {
     return this.product.price;
   }
 
-   getDisplayWholesalePrice() {
+  getDisplayWholesalePrice() {
     switch (this.product.priceType) {
       case 2: return this.product.retailPrice;
       case 3: return this.product.retailPriceDest;
@@ -379,7 +381,7 @@ export class ProductComponent implements OnChanges, OnInit {
   }
 
   get getOldDisplayTotal(): number {
-       if(this.getDisplayWholesalePrice() != this.product.retailPriceDest) return this.getDisplayWholesalePrice();
+    if (this.getDisplayWholesalePrice() != this.product.retailPriceDest) return this.getDisplayWholesalePrice();
     if (this.product.priceSale > this.product.price) return this.product.priceSale * this.product.count;
     return this.product.price * this.product.count;
   }
@@ -409,6 +411,10 @@ export class ProductComponent implements OnChanges, OnInit {
 
     }
     return product.retailPrice
+  }
+
+  public navigateToBarcode(id: string): void {
+    this.router.navigate(['/product', id]);
   }
 
 }

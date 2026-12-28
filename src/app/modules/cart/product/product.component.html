@@ -33,9 +33,9 @@
 
   <div class="item-main" [class.unavailable]="!isAvailable">
 
-    <div class="item-media">
+    <div class="item-media"  (click)="navigateToBarcode(product.productBarCode.id)">
       <div class="image-container" [class.has-discount]="hasDiscount">
-        <img [src]="productImage" [alt]="product.product.fullName" class="item-image" (error)="onImageError()"
+        <img [src]="productImage" [alt]="product.product.fullName" class="item-image" (error)="onImageError()"  (click)="navigateToBarcode(product.productBarCode.id)"
           loading="lazy" />
 
         <div class="image-overlay" *ngIf="selected">
@@ -43,20 +43,20 @@
             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
           </svg>
         </div>
-
+<!-- 
         <button class="quick-view" (click)="quickView.emit(product.product)" title="Быстрый просмотр">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
           </svg>
-        </button>
+        </button> -->
       </div>
     </div>
 
     <div class="item-content-wrapper">
       <div class="content-header">
         <div class="header-left">
-          <span class="item-sku">
+          <span class="item-sku" (click)="navigateToBarcode(product.productBarCode.id)">
             <span class="sku-label">Арт.</span>
             {{ product.product.article || '---' }}
           </span>
@@ -73,11 +73,11 @@
         </div>
       </div>
 
-      <h3 class="item-title" [title]="product.product.fullName">
+      <h3 class="item-title" [title]="product.product.fullName" (click)="navigateToBarcode(product.productBarCode.id)">
         {{ product.product.fullName || 'Без названия' }} ( {{product.productBarCode.coefficient}} шт)
       </h3>
 
-      <p class="item-desc" *ngIf="product.product.shortName">{{ product.product.shortName }}</p>
+      <!-- <p class="item-desc" *ngIf="product.product.shortName">{{ product.product.shortName }}</p> -->
 
       <div class="item-meta-row"
         *ngIf="product.product.measurementUnitId || product.product.rating || product.product.reviews">
