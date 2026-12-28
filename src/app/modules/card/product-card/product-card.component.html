@@ -156,7 +156,7 @@
 
         <div class="availability-details" [class.expanded]="showAvailability">
           <div class="stores-grid">
-            <div class="store-card" *ngFor="let store of productData.remains">
+            <div class="store-card" *ngFor="let store of sortedRemains">
               <div class="store-card-inner">
                 <div class="store-name">{{ store.productPlaceName }}</div>
                 <div style="display: flex;

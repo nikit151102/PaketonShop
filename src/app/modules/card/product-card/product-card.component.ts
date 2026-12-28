@@ -94,6 +94,11 @@ export class ProductCardComponent implements OnInit, OnChanges {
     return activeBasket?.id ?? null;
   }
 
+  get sortedRemains() {
+    return [...(this.productData?.remains || [])]
+      .sort((a, b) => b.count - a.count);
+  }
+
   public get baskets(): any | null {
     const baskets: any = StorageUtils.getMemoryCache(
       memoryCacheEnvironment.baskets.key,
