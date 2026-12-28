@@ -96,6 +96,7 @@ export class ProductCardComponent implements OnInit, OnChanges {
 
   get sortedRemains() {
     return [...(this.productData?.remains || [])]
+      .filter(store => store.productPlaceName != null)
       .sort((a, b) => b.count - a.count);
   }
 
