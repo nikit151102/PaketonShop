@@ -2,7 +2,7 @@
   <button type="button" class="catalog__trigger" [class.catalog__trigger--open]="isOpen" [attr.aria-expanded]="isOpen"
     aria-haspopup="dialog" (click)="toggleCatalog($event)">
     <span class="catalog__trigger-icon" aria-hidden="true">☰</span>
-    Каталог
+    Категории
   </button>
 
   <div class="catalog__backdrop" *ngIf="isOpen" (click)="closeCatalog()"></div>
@@ -10,7 +10,7 @@
   <section class="catalog__panel" *ngIf="isOpen" role="dialog" aria-label="Каталог товаров"
     (click)="$event.stopPropagation()">
     <div class="catalog__panel-head">
-      <h2>Каталог товаров</h2>
+      <h2>Категории товаров</h2>
       <button type="button" class="catalog__close" aria-label="Закрыть каталог" (click)="closeCatalog()">×</button>
     </div>
 
@@ -20,7 +20,7 @@
       <!-- Левая колонка -->
       <div class="catalog__sidebar">
         <div class="catalog__loading" *ngIf="isLoading">
-          Загружаем каталог…
+          Загружаем Категории...
         </div>
         <div class="catalog__error" *ngIf="errorMessage">
           {{ errorMessage }}
