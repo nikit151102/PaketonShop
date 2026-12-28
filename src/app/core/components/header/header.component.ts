@@ -8,6 +8,7 @@ import { LogoComponent } from './components/logo/logo.component';
 import { MenuComponent } from './components/menu/menu.component';
 import { SearchComponent } from './components/search/search.component';
 import { City, LocationService } from '../location/location.service';
+import { CatalogComponent } from './components/catalog/catalog.component';
 
 @Component({
   selector: 'app-header',
@@ -17,6 +18,7 @@ import { City, LocationService } from '../location/location.service';
     LogoComponent,
     MenuComponent,
     SearchComponent,
+    CatalogComponent,
     IconsComponent,
   ],
   templateUrl: './header.component.html',
@@ -73,9 +75,6 @@ async ngOnInit() {
     this.authService.changeVisible(true);
   }
 
-  megaMenuOpen = false;
-  selectedNiche: string = 'all';
-
   @HostListener('window:scroll', [])
   onWindowScroll() {
     const header = document.querySelector(
@@ -94,49 +93,4 @@ async ngOnInit() {
     }
   }
 
-  niches = [
-    {
-      id: 'all',
-      name: 'Все',
-      categories: [],
-    },
-
-    {
-      id: 'electronics',
-      name: 'Электроника',
-      categories: ['Смартфоны', 'Ноутбуки', 'Телевизоры'],
-    },
-    {
-      id: 'fashion',
-      name: 'Мода',
-      categories: ['Женская одежда', 'Мужская одежда', 'Обувь'],
-    },
-    {
-      id: 'home',
-      name: 'Дом и сад',
-      categories: ['Мебель', 'Инструменты', 'Декор'],
-    },
-    {
-      id: 'autos',
-      name: 'Авто',
-      categories: ['Машины', 'Мотоциклы', 'Запчасти'],
-    },
-  ];
-
-  openMegaMenu() {
-    this.megaMenuOpen = true;
-  }
-
-  closeMegaMenu() {
-    this.megaMenuOpen = false;
-  }
-
-  selectNiche(nicheId: string) {
-    this.selectedNiche = nicheId;
-  }
-
-  toggleMegaMenu(event: Event) {
-    event.preventDefault();
-    this.megaMenuOpen = !this.megaMenuOpen;
-  }
 }
