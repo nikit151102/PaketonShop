@@ -87,7 +87,11 @@
 
           <!-- Старая цена (зачёркнутая) -->
           <span class="old-price" *ngIf="hasDiscount()">
+            @if(product.viewPriceSale > getDisplayOldPrice){
+            {{ product.viewPriceSale | number:'1.2-2' }} ₽
+            } @else {
             {{ getDisplayOldPrice | number:'1.2-2' }} ₽
+            }
           </span>
 
           <span class="old-price" *ngIf="hasWholesaleDiscount() && !hasDiscount()">
@@ -97,8 +101,8 @@
 
           <!-- Бейдж упаковки -->
           <span class="pack-badge" *ngIf="productData.productBarCode?.coefficient > 1">
-            
-           {{ productData.productBarCode.viewCoefficient || productData.productBarCode.coefficient }} шт в упаковке
+
+            {{ productData.productBarCode.viewCoefficient || productData.productBarCode.coefficient }} шт в упаковке
           </span>
         </div>
 
