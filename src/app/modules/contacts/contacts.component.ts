@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subject, Subscription } from 'rxjs';
+import { finalize, Subject, Subscription } from 'rxjs';
 import { StoreService, Store, StoreCategory } from './store.service';
 import { PhoneLinkPipe } from './phone-link.pipe';
 import { WhatsappLinkPipe } from './whatsapp-link.pipe';
@@ -60,7 +60,7 @@ export class ContactsComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private subscriptions: Subscription[] = [];
 
-  constructor(public storeService: StoreService) {}
+  constructor(public storeService: StoreService) { }
 
   // ==================== ЖИЗНЕННЫЙ ЦИКЛ ====================
 
@@ -86,17 +86,30 @@ export class ContactsComponent implements OnInit, AfterViewInit, OnDestroy {
   private loadStores(): void {
     this.isLoading = true;
 
-    const sub = this.storeService.getAllStores().subscribe({
-      next: (stores) => {
-        this.allStores = stores;
-        this.cities = this.storeService.getCities(stores);
-        this.updateFilteredStores();
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.isLoading = false;
-      }
-    });
+    const sub = this.storeService.getAllStores()
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+        })
+      )
+      .subscribe({
+        next: (stores: Store[]) => {
+          console.log('Магазины загружены:', stores);
+
+          this.allStores = stores;
+
+          this.cities = this.storeService.getCities(stores);
+
+          if (!this.cities.includes(this.selectedCity)) {
+            this.selectedCity = this.cities[0] || 'Барнаул';
+          }
+
+          this.updateFilteredStores();
+        },
+        error: (error) => {
+          console.error('Ошибка загрузки магазинов:', error);
+        }
+      });
 
     this.subscriptions.push(sub);
   }
@@ -113,28 +126,30 @@ export class ContactsComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // ==================== ОБНОВЛЕНИЕ ДАННЫХ ====================
-
   private updateFilteredStores(): void {
-    let filtered = this.allStores;
+    this.filteredStores = this.allStores
+      .filter(store => {
+        if (!store?.address) {
+          return false;
+        }
 
-    if (this.selectedCategory === 'Магазин') {
-      filtered = filtered.filter(store => store.address.city === this.selectedCity);
-    }
+        if (store.address.city !== this.selectedCity) {
+          return false;
+        }
 
-    const typeMap: Record<StoreCategory, number> = {
-      'Магазин': 0,
-      'Склад': 1,
-      'Офис': 2,
-    };
+        const categoryMap: Record<StoreCategory, number> = {
+          'Магазин': 0,
+          'Склад': 1,
+          'Офис': 2
+        };
 
-    filtered = filtered.filter(store => store.productPlaceType === typeMap[this.selectedCategory]);
-    this.filteredStores = filtered;
+        return store.productPlaceType === categoryMap[this.selectedCategory];
+      });
 
-    if (this.mapInitialized) {
-      this.updateMapPlacemarks();
-    }
+
+    // Обновляем метки на карте после фильтрации
+    this.updateMapPlacemarks();
   }
-
   // ==================== КАРТА ====================
 
   private initializeMap(): void {

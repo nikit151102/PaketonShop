@@ -99,7 +99,7 @@ export class StoreService {
     'Тюмень': [57.152985, 65.541227],
   };
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   /** Получить все магазины */
   getAllStores(): Observable<Store[]> {
@@ -119,8 +119,13 @@ export class StoreService {
   }
 
   /** Получить уникальные города */
-  getCities(stores: Store[]): string[] {
-    const cities = new Set(stores.map(store => store.address.city));
+  getCities(stores: Store[] = []): string[] {
+    const cities = new Set(
+      stores
+        .filter(store => store?.address?.city)
+        .map(store => store.address.city)
+    );
+
     return Array.from(cities).sort();
   }
 
@@ -182,7 +187,7 @@ export class StoreService {
     grouped.forEach((daysList, timeStr) => {
       // Сортируем дни недели по порядку
       const sorted = [...daysList].sort((a, b) => a - b);
-      
+
       if (sorted.length === 7) {
         parts.push(`Ежедневно ${timeStr}`);
       } else if (sorted.length >= 2) {
